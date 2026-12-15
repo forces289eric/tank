@@ -28,6 +28,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 #ov button{margin-top:12px;font-size:18px;font-weight:800;padding:10px 28px;border-radius:16px;border:3px solid #2b2b3a;background:var(--acc);color:#fff}
 #hud,#jz,#knob,#fire{z-index:3}
 #lk{position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:3;font:inherit;font-weight:800;padding:6px 14px;border-radius:14px;border:3px solid #2b2b3a;background:var(--card);color:var(--ink)}
+#mt{position:fixed;left:96px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:3;font:inherit;padding:6px 10px;border-radius:14px;border:3px solid #2b2b3a;background:var(--card);color:var(--ink)}
 #lkp{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.4);padding:16px}
 #lkp.on{display:flex}
 #lkp .bx{background:var(--card);color:var(--ink);border:4px solid #2b2b3a;border-radius:20px;padding:16px;width:min(92vw,420px);max-height:92dvh;overflow:auto;font-size:14px;line-height:1.5;touch-action:pan-y;user-select:text;-webkit-user-select:text}
@@ -43,7 +44,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <div id="hud"><div><div id="bar"><i></i></div><div id="sc" style="margin-top:4px">得分 0</div></div><div id="wv">第 1 波</div></div>
 <div id="jz"></div><div id="knob"><b></b></div>
 <div id="fire">開火</div>
-<button id='lk'>雙人</button>
+<button id='lk'>雙人</button><button id='mt'>🔊</button>
 <div id='lkp'><div class='bx'><h2 style='margin:0 0 8px'>雙人連線 🤝</h2>
 <div class='tb'><button data-m='h' class='sel'>我是主機</button><button data-m='g'>我是 P2</button></div>
 <div id='lkH'><button id='lkRm' class='pri' style='width:100%;font-size:16px'>🔢 建立房號（最快）</button><div id='lkRn' style='display:none;text-align:center;font:800 44px/1.3 monospace;letter-spacing:6px'></div><div id='lkRl' style='display:none;font-size:12px;word-break:break-all;opacity:.75'></div><p style='margin-top:10px'>或手動配對：<br>① 按「產生邀請碼」，複製傳給朋友<br>② 貼上朋友回傳的回覆碼<br>③ 按「連線」</p><button id='lkGen' class='pri'>產生邀請碼</button><button id='lkCp1'>複製</button><textarea id='lkO' readonly placeholder='邀請碼'></textarea><textarea id='lkA' placeholder='貼上回覆碼'></textarea><button id='lkGo' class='pri'>連線</button></div>
@@ -98,14 +99,14 @@ function drawBush(){for(const o of obs){if(o.t!=='b'||!vis(o.x-o.r*1.5,o.y-o.r*1
  ctx.globalAlpha=1}}
 function mk(x,y,hue,hp,isP){return{x,y,a:R()*TAU,t:0,hp,max:hp,hue,p:isP,cd:R(),dead:false,burn:0,fl:0,rc:0,dm:[],stall:0,kx:0,ky:0,sx:R()<.5?1:-1,st:R()*3}}
 function start(){tanks=[];bullets=[];parts=[];score=0;wave=0;genMap();player=mk(WW/2,WH/2,205,100,true);tanks.push(player);if(p2){p2=mk(WW/2+60,WH/2,320,100,true);p2.n=2;tanks.push(p2)};state='play';nextWave=0.3;document.getElementById('ov').style.display='none'}
-function spawnWave(){wave++;const al=tanks.find(t=>t.p&&!t.dead);for(const t of tanks)if(t.p&&t.dead&&al){t.dead=false;t.hp=t.max*.6;t.dm=[];t.burn=0;t.kx=t.ky=0;t.x=al.x+50;t.y=al.y+40}const n=Math.min(3+wave+(p2?2:0),14);for(let i=0;i<n;i++){let x,y,d;do{x=60+R()*(WW-120);y=60+R()*(WH-120);d=Math.hypot(x-player.x,y-player.y)}while(d<600||d>1500||blocked(x,y,24));tanks.push(mk(x,y,10+R()*25,50+wave*8,false))}for(const t of tanks)if(t.p&&!t.dead)t.hp=Math.min(t.max,t.hp+30);}
+function spawnWave(){wave++;sfx('wave');const al=tanks.find(t=>t.p&&!t.dead);for(const t of tanks)if(t.p&&t.dead&&al){t.dead=false;t.hp=t.max*.6;t.dm=[];t.burn=0;t.kx=t.ky=0;t.x=al.x+50;t.y=al.y+40}const n=Math.min(3+wave+(p2?2:0),14);for(let i=0;i<n;i++){let x,y,d;do{x=60+R()*(WW-120);y=60+R()*(WH-120);d=Math.hypot(x-player.x,y-player.y)}while(d<600||d>1500||blocked(x,y,24));tanks.push(mk(x,y,10+R()*25,50+wave*8,false))}for(const t of tanks)if(t.p&&!t.dead)t.hp=Math.min(t.max,t.hp+30);}
 function smoke(x,y,dark,big){parts.push({t:'s',x,y,vx:(R()-.5)*14,vy:-18-R()*22,r:(big?8:5)+R()*4,g:big?14:9,l:0,m:(big?1.6:1.1)+R()*.6,c:dark?[40,40,48]:[190,190,200]})}
 function fire(x,y){parts.push({t:'f',x,y,vx:(R()-.5)*30,vy:-30-R()*30,r:4+R()*4,g:-6,l:0,m:.35+R()*.25})}
 function spark(x,y,n){for(let i=0;i<n;i++){const a=R()*TAU,s=60+R()*160;parts.push({t:'k',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:2,g:0,l:0,m:.2+R()*.3})}}
-function boom(k){for(let i=0;i<26;i++){const a=R()*TAU,s=R()*140;parts.push({t:'f',x:k.x,y:k.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:6+R()*10,g:-10,l:0,m:.4+R()*.5})}for(let i=0;i<16;i++){const a=R()*TAU,s=R()*80;parts.push({t:'s',x:k.x,y:k.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,r:10,g:18,l:0,m:1.2+R()*1.2,c:[35,35,42]})}spark(k.x,k.y,22);shake=14}
-function shoot(k){const ax=Math.cos(k.t),ay=Math.sin(k.t);bullets.push({x:k.x+ax*28,y:k.y+ay*28,vx:ax*(k.p?560:400),vy:ay*(k.p?560:400),p:k.p,l:0});k.rc=6;spark(k.x+ax*30,k.y+ay*30,5)}
+function boom(k){sfx('boom',k.x,k.y);for(let i=0;i<26;i++){const a=R()*TAU,s=R()*140;parts.push({t:'f',x:k.x,y:k.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:6+R()*10,g:-10,l:0,m:.4+R()*.5})}for(let i=0;i<16;i++){const a=R()*TAU,s=R()*80;parts.push({t:'s',x:k.x,y:k.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,r:10,g:18,l:0,m:1.2+R()*1.2,c:[35,35,42]})}spark(k.x,k.y,22);shake=14}
+function shoot(k){const ax=Math.cos(k.t),ay=Math.sin(k.t);bullets.push({x:k.x+ax*28,y:k.y+ay*28,vx:ax*(k.p?560:400),vy:ay*(k.p?560:400),p:k.p,l:0});k.rc=6;sfx(k.p?'shp':'she',k.x,k.y);spark(k.x+ax*30,k.y+ay*30,5)}
 function turn(a,b,s){const d=((b-a+Math.PI*3)%TAU)-Math.PI;return a+Math.max(-s,Math.min(s,d))}
-function hit(k,b){k.hp-=b.p?20:14;k.fl=.1;k.kx=b.vx*.12;k.ky=b.vy*.12;spark(b.x,b.y,8);k.dm.push({x:(R()-.5)*22,y:(R()-.5)*16,s:3+R()*4});
+function hit(k,b){sfx('hit',k.x,k.y);k.hp-=b.p?20:14;k.fl=.1;k.kx=b.vx*.12;k.ky=b.vy*.12;spark(b.x,b.y,8);k.dm.push({x:(R()-.5)*22,y:(R()-.5)*16,s:3+R()*4});
  if(k.hp<=0&&!k.dead){k.dead=true;k.burn=14;boom(k);if(!k.p){score+=100}else if(!tanks.some(t=>t.p&&!t.dead))endGame()}}
 function endGame(){setTimeout(()=>{state='over';const o=document.getElementById('ov');o.style.display='flex';document.getElementById('msg').innerHTML='戰車被打爆啦！💥<br>得分 <b>'+score+'</b>・撐到第 '+wave+' 波';document.getElementById('go').textContent='再來一次'},1500)}
 document.getElementById('go').onclick=start;
@@ -149,7 +150,7 @@ function update(dt){
  for(let i=0;i<tanks.length;i++)for(let j=i+1;j<tanks.length;j++){const a=tanks[i],b=tanks[j];if(a.dead||b.dead)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<38&&d>0){const p=(38-d)/2/d;a.x-=dx*p;a.y-=dy*p;b.x+=dx*p;b.y+=dy*p}}
  for(const b of bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l+=dt;
   for(const k of tanks){if(k.dead||k.p===b.p||b.l<0)continue;if(Math.hypot(k.x-b.x,k.y-b.y)<19){hit(k,b);b.l=99;break}}
-  if(b.x<-20||b.x>WW+20||b.y<-20||b.y>WH+20)b.l=99;if(b.l<90&&blocked(b.x,b.y,3)){b.l=99;spark(b.x,b.y,6)}}
+  if(b.x<-20||b.x>WW+20||b.y<-20||b.y>WH+20)b.l=99;if(b.l<90&&blocked(b.x,b.y,3)){b.l=99;sfx('clank',b.x,b.y);spark(b.x,b.y,6)}}
  bullets=bullets.filter(b=>b.l<3);
  for(const p of parts){p.l+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.98;if(p.t==='s'||p.t==='f')p.r+=p.g*dt;}
  parts=parts.filter(p=>p.l<p.m);
@@ -202,8 +203,31 @@ function draw(){
  ctx.restore();
 }
 function drawMap(){const mw=120,mh=mw*WH/WW,x0=W-mw-12,y0=64,k=mw/WW;ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x0,y0,mw,mh);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.strokeRect(x0+cx*k,y0+cy*k,W*k,H*k);for(const t of tanks){ctx.fillStyle=t.dead?'#888':t.n===2?'#ff7ad9':t.p?'#4aa8ff':'#ff5a3c';ctx.beginPath();ctx.arc(x0+t.x*k,y0+t.y*k,t.p?3:2.2,0,TAU);ctx.fill()}}
-function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(state!=='menu'&&state!=='guest'){update(dt)}if(state!=='guest'){draw();drawMap();if(p2&&++fc%2===0)drawGuest()}requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(state!=='menu'&&state!=='guest'){update(dt)}if(state!=='guest'){engine();draw();drawMap();if(p2&&++fc%2===0)drawGuest()}requestAnimationFrame(loop)}
 tanks=[];bullets=[];parts=[];genMap();player=mk(WW/2,WH/2,205,100,true);score=0;wave=0;
+/* ===== 音效：全部用 WebAudio 即時合成，不需任何音檔 ===== */
+let ac=null,outG=null,NB=null,mute=false,eng=null;
+function AC(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();outG=ac.createGain();outG.gain.value=.6;outG.connect(ac.destination);NB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(_){ac=null}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,()=>AC(),{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){if(eng)eng.g.gain.value=0;ac.suspend()}else ac.resume()});
+function nz(t,dur,f0,f1,type,v){const s=ac.createBufferSource();s.buffer=NB;const f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(outG);s.start(t);s.stop(t+dur+.05)}
+function tn(t,dur,f0,f1,type,v){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(outG);o.start(t);o.stop(t+dur+.05)}
+function play(n,v){if(mute||v<.03||!AC())return;const t=ac.currentTime;v=Math.min(1,v);
+ if(n==='shp'){nz(t,.12,2500,300,'bandpass',.5*v);tn(t,.12,320,70,'square',.22*v)}
+ else if(n==='she'){nz(t,.14,1800,200,'bandpass',.4*v);tn(t,.14,200,55,'square',.2*v)}
+ else if(n==='hit'){nz(t,.18,900,120,'lowpass',.7*v);tn(t,.15,160,50,'sine',.6*v)}
+ else if(n==='clank'){nz(t,.1,4000,1500,'bandpass',.4*v);tn(t,.12,900,350,'triangle',.25*v)}
+ else if(n==='boom'){nz(t,.9,1400,60,'lowpass',1*v);tn(t,.7,110,28,'sine',.9*v)}
+ else if(n==='wave'){tn(t,.15,523,523,'triangle',.25);tn(t+.15,.25,784,784,'triangle',.25)}}
+function svol(x,y,a){if(x==null||!a)return 1;return Math.max(0,1-Math.hypot(x-a.x,y-a.y)/900)}
+function sfx(n,x,y){const a=(player&&!player.dead)?player:(p2||player);play(n,svol(x,y,a));if(p2&&dc&&dc.readyState==='open'){const v=svol(x,y,p2);if(v>.03)try{dc.send(JSON.stringify({t:'s',n,v:+v.toFixed(2)}))}catch(_){}}}
+function engine(){if(!ac||mute||state!=='play'||!player||player.dead){if(eng)eng.g.gain.value=0;return}
+ if(!eng){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.value=48;f.type='lowpass';f.frequency.value=220;g.gain.value=0;o.connect(f);f.connect(g);g.connect(outG);o.start();eng={o,g}}
+ const m=touch?Math.min(1,Math.hypot(joy.x,joy.y)):((keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright)?1:0),r=player.hp/player.max,t=ac.currentTime;
+ eng.o.frequency.setTargetAtTime(44+m*26+(r<.33?Math.sin(performance.now()/90)*6:0),t,.1);
+ eng.g.gain.setTargetAtTime((.025+m*.035)*(r<.33&&Math.random()<.2?.2:1),t,.1)}
+const mtb=document.getElementById('mt');mtb.onclick=()=>{mute=!mute;mtb.textContent=mute?'🔇':'🔊';if(!mute)AC()};
+document.querySelectorAll('#lk,#mt').forEach(b=>{b.addEventListener('click',()=>b.blur());b.addEventListener('keydown',e=>{if(e.key===' ')e.preventDefault()})});
 /* ===== 雙人連線：WebRTC 點對點，貼碼配對；主機畫 P2 視角串流給朋友，朋友回傳操作 ===== */
 function near(k){let b=null,bd=1e9;for(const t of tanks)if(t.p&&!t.dead){const d=Math.hypot(t.x-k.x,t.y-k.y);if(d<bd){bd=d;b=t}}return b}
 function hudG(){const r=Math.max(0,p2.hp/p2.max);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(12,12,150,16);ctx.fillStyle=r>.66?'#4cd964':r>.33?'#ffcc00':'#ff3b30';ctx.fillRect(14,14,146*r,12);ctx.font='700 15px sans-serif';ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#2b2b3a';ctx.fillStyle='#fff';const tx=(s,x,y)=>{ctx.strokeText(s,x,y);ctx.fillText(s,x,y)};tx('得分 '+score+'　第 '+wave+' 波',12,48);ctx.textAlign='center';if(state==='menu')tx('等主機開始遊戲…',400,225);else if(state==='over')tx('遊戲結束',400,225);else if(p2.dead)tx('戰車被打爆了，下一波復活…',400,225);ctx.textAlign='left'}
@@ -237,7 +261,7 @@ function hostDC(d){d.onopen=()=>{if(p2)return;p2=mk(WW/2+60,WH/2,320,100,true);p
 /* P2 手機／電腦 */
 $q('#lkMk').onclick=async()=>{reset();say('產生中…');try{const off=await dec($q('#lkI').value);pc=new RTCPeerConnection(ICE);watch(pc);pc.ontrack=e=>{gv.srcObject=e.streams[0]||new MediaStream([e.track]);gv.play().catch(()=>{})};pc.ondatachannel=e=>{dc=e.channel;guestDC(dc)};await pc.setRemoteDescription(off);await pc.setLocalDescription(await pc.createAnswer());await gather(pc);$q('#lkR').value=await enc(pc.localDescription.toJSON());say('回覆碼已產生：複製後傳回給主機，等主機按連線')}catch(e){say('邀請碼無效或失敗：'+e.message,1)}};
 function sendIn(){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(touch){x=joy.x;y=joy.y}try{dc&&dc.readyState==='open'&&dc.send(JSON.stringify({t:'i',x:+x.toFixed(2),y:+y.toFixed(2),f:firing}))}catch(_){}}
-function guestDC(d){d.onopen=()=>{state='guest';mouseOn=false;if('ontouchstart' in window){touch=true;document.body.classList.add('touch')}gv.style.display='block';$q('#hud').style.display='none';$q('#ov').style.display='none';lkb.style.display='none';pan.classList.remove('on');clearInterval(ctimer);ctimer=setInterval(sendIn,33)};
+function guestDC(d){d.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.t==='s')play(m.n,m.v)}catch(_){}};d.onopen=()=>{state='guest';mouseOn=false;if('ontouchstart' in window){touch=true;document.body.classList.add('touch')}gv.style.display='block';$q('#hud').style.display='none';$q('#ov').style.display='none';lkb.style.display='none';pan.classList.remove('on');clearInterval(ctimer);ctimer=setInterval(sendIn,33)};
  d.onclose=()=>{if(d!==dc)return;leaveG();pan.classList.add('on');say('主機已離線',1)}}
 /* ===== 房號配對：Worker 只負責轉交邀請碼／回覆碼，遊戲資料仍走點對點 ===== */
 const WK='https://odd-hill-2201.forces289.workers.dev/'; /* 改成你自己的 Worker 網址（結尾要有 /） */
