@@ -21,14 +21,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 #fire{position:fixed;right:calc(env(safe-area-inset-right,0px) + 22px);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);width:92px;height:92px;border-radius:50%;background:var(--acc);border:4px solid #2b2b3a;color:#fff;font-size:18px;font-weight:800;display:none;align-items:center;justify-content:center}
 #fire:active{transform:scale(.92)}
 .touch #fire{display:flex}
-#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);padding:20px}
+#ov{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);padding:20px}
 #ov div{background:var(--card);color:var(--ink);border:4px solid #2b2b3a;border-radius:24px;padding:24px 26px;text-align:center;max-width:320px}
 #ov h1{margin:0 0 8px;font-size:26px}
 #ov p{margin:6px 0;line-height:1.5;font-size:14px}
 #ov button{margin-top:12px;font-size:18px;font-weight:800;padding:10px 28px;border-radius:16px;border:3px solid #2b2b3a;background:var(--acc);color:#fff}
 #hud,#jz,#knob,#fire{z-index:3}
-#lk{position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:3;font:inherit;font-weight:800;padding:6px 14px;border-radius:14px;border:3px solid #2b2b3a;background:var(--card);color:var(--ink)}
-#mt{position:fixed;left:96px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:3;font:inherit;padding:6px 10px;border-radius:14px;border:3px solid #2b2b3a;background:var(--card);color:var(--ink)}
+#lk{position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:6;font:inherit;font-weight:800;padding:6px 14px;border-radius:14px;border:3px solid #2b2b3a;background:var(--card);color:var(--ink)}
+#mt{position:fixed;left:96px;top:calc(env(safe-area-inset-top,0px) + 66px);z-index:6;font:inherit;padding:6px 10px;border-radius:14px;border:3px solid #2b2b3a;background:var(--card);color:var(--ink)}
+#lv{display:flex;gap:6px;margin-top:10px}
+#ov #lv button{margin:0;flex:1;font-size:15px;padding:8px 2px;background:var(--card);color:var(--ink)}
+#ov #lv button.sel{background:var(--acc);color:#fff}
 #lkp{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.4);padding:16px}
 #lkp.on{display:flex}
 #lkp .bx{background:var(--card);color:var(--ink);border:4px solid #2b2b3a;border-radius:20px;padding:16px;width:min(92vw,420px);max-height:92dvh;overflow:auto;font-size:14px;line-height:1.5;touch-action:pan-y;user-select:text;-webkit-user-select:text}
@@ -50,7 +53,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <div id='lkH'><button id='lkRm' class='pri' style='width:100%;font-size:16px'>🔢 建立房號（最快）</button><div id='lkRn' style='display:none;text-align:center;font:800 44px/1.3 monospace;letter-spacing:6px'></div><div id='lkRl' style='display:none;font-size:12px;word-break:break-all;opacity:.75'></div><p style='margin-top:10px'>或手動配對：<br>① 按「產生邀請碼」，複製傳給朋友<br>② 貼上朋友回傳的回覆碼<br>③ 按「連線」</p><button id='lkGen' class='pri'>產生邀請碼</button><button id='lkCp1'>複製</button><textarea id='lkO' readonly placeholder='邀請碼'></textarea><textarea id='lkA' placeholder='貼上回覆碼'></textarea><button id='lkGo' class='pri'>連線</button></div>
 <div id='lkG' style='display:none'><div style='display:flex;gap:6px'><input id='lkRi' inputmode='numeric' maxlength='6' placeholder='輸入 6 位數房號' style='flex:1;min-width:0;font:800 20px monospace;padding:6px;text-align:center;border:2px solid #2b2b3a;border-radius:10px;background:#fff;color:#222'><button id='lkRj' class='pri'>加入</button></div><p style='margin-top:10px'>或手動配對：<br>① 貼上主機的邀請碼<br>② 按「產生回覆碼」，複製傳回給主機<br>③ 等主機按「連線」，畫面就會出現</p><textarea id='lkI' placeholder='貼上邀請碼'></textarea><button id='lkMk' class='pri'>產生回覆碼</button><button id='lkCp2'>複製</button><textarea id='lkR' readonly placeholder='回覆碼'></textarea></div>
 <div id='lkSt' style='font-weight:700;margin:8px 0'></div><button id='lkX'>關閉</button></div></div>
-<div id="ov"><div><h1>🛡️ Q版戰車大作戰</h1><p id="msg">擊退所有敵方戰車！<br>被打到會冒煙、起火、跑不快，小心別被打爆～</p><p style="opacity:.7;font-size:12px">電腦：WASD／方向鍵移動，滑鼠瞄準，點擊開火<br>手機：左側滑動移動，右下按鈕開火（自動瞄準）</p><button id="go">開始遊戲</button></div></div>
+<div id="ov"><div><h1>🛡️ Q版戰車大作戰</h1><p id="msg">擊退所有敵方戰車！<br>被打到會冒煙、起火、跑不快，小心別被打爆～</p><p style="opacity:.7;font-size:12px">電腦：WASD／方向鍵移動，滑鼠瞄準，點擊開火<br>手機：左側滑動移動，右下按鈕開火（自動瞄準）</p><span id='lv'></span><p id='lvd' style='font-size:12px;min-height:1.5em'></p><button id="go">開始遊戲</button></div></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');
 let W,H;
@@ -99,15 +102,15 @@ function drawBush(){for(const o of obs){if(o.t!=='b'||!vis(o.x-o.r*1.5,o.y-o.r*1
  ctx.globalAlpha=1}}
 function mk(x,y,hue,hp,isP){return{x,y,a:R()*TAU,t:0,hp,max:hp,hue,p:isP,cd:R(),dead:false,burn:0,fl:0,rc:0,dm:[],stall:0,kx:0,ky:0,sx:R()<.5?1:-1,st:R()*3}}
 function start(){tanks=[];bullets=[];parts=[];score=0;wave=0;genMap();player=mk(WW/2,WH/2,205,100,true);tanks.push(player);if(p2){p2=mk(WW/2+60,WH/2,320,100,true);p2.n=2;tanks.push(p2)};state='play';nextWave=0.3;document.getElementById('ov').style.display='none'}
-function spawnWave(){wave++;sfx('wave');const al=tanks.find(t=>t.p&&!t.dead);for(const t of tanks)if(t.p&&t.dead&&al){t.dead=false;t.hp=t.max*.6;t.dm=[];t.burn=0;t.kx=t.ky=0;t.x=al.x+50;t.y=al.y+40}const n=Math.min(3+wave+(p2?2:0),14);for(let i=0;i<n;i++){let x,y,d;do{x=60+R()*(WW-120);y=60+R()*(WH-120);d=Math.hypot(x-player.x,y-player.y)}while(d<600||d>1500||blocked(x,y,24));tanks.push(mk(x,y,10+R()*25,50+wave*8,false))}for(const t of tanks)if(t.p&&!t.dead)t.hp=Math.min(t.max,t.hp+30);}
+function spawnWave(){wave++;sfx('wave');const al=tanks.find(t=>t.p&&!t.dead);for(const t of tanks)if(t.p&&t.dead&&al){t.dead=false;t.hp=t.max*.6;t.dm=[];t.burn=0;t.kx=t.ky=0;t.x=al.x+50;t.y=al.y+40}const n=Math.min(Math.round((3+wave+(p2?2:0))*DF.cnt),18);for(let i=0;i<n;i++){let x,y,d;do{x=60+R()*(WW-120);y=60+R()*(WH-120);d=Math.hypot(x-player.x,y-player.y)}while(d<600||d>1500||blocked(x,y,24));tanks.push(mk(x,y,10+R()*25,Math.round((50+wave*8)*DF.hp),false))}for(const t of tanks)if(t.p&&!t.dead)t.hp=Math.min(t.max,t.hp+DF.heal);}
 function smoke(x,y,dark,big){parts.push({t:'s',x,y,vx:(R()-.5)*14,vy:-18-R()*22,r:(big?8:5)+R()*4,g:big?14:9,l:0,m:(big?1.6:1.1)+R()*.6,c:dark?[40,40,48]:[190,190,200]})}
 function fire(x,y){parts.push({t:'f',x,y,vx:(R()-.5)*30,vy:-30-R()*30,r:4+R()*4,g:-6,l:0,m:.35+R()*.25})}
 function spark(x,y,n){for(let i=0;i<n;i++){const a=R()*TAU,s=60+R()*160;parts.push({t:'k',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:2,g:0,l:0,m:.2+R()*.3})}}
 function boom(k){sfx('boom',k.x,k.y);for(let i=0;i<26;i++){const a=R()*TAU,s=R()*140;parts.push({t:'f',x:k.x,y:k.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:6+R()*10,g:-10,l:0,m:.4+R()*.5})}for(let i=0;i<16;i++){const a=R()*TAU,s=R()*80;parts.push({t:'s',x:k.x,y:k.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,r:10,g:18,l:0,m:1.2+R()*1.2,c:[35,35,42]})}spark(k.x,k.y,22);shake=14}
-function shoot(k){const ax=Math.cos(k.t),ay=Math.sin(k.t);bullets.push({x:k.x+ax*28,y:k.y+ay*28,vx:ax*(k.p?560:400),vy:ay*(k.p?560:400),p:k.p,l:0});k.rc=6;sfx(k.p?'shp':'she',k.x,k.y);spark(k.x+ax*30,k.y+ay*30,5)}
+function shoot(k){const ax=Math.cos(k.t),ay=Math.sin(k.t);bullets.push({x:k.x+ax*28,y:k.y+ay*28,vx:ax*(k.p?560:400*DF.bs),vy:ay*(k.p?560:400*DF.bs),p:k.p,l:0});k.rc=6;sfx(k.p?'shp':'she',k.x,k.y);spark(k.x+ax*30,k.y+ay*30,5)}
 function turn(a,b,s){const d=((b-a+Math.PI*3)%TAU)-Math.PI;return a+Math.max(-s,Math.min(s,d))}
-function hit(k,b){sfx('hit',k.x,k.y);k.hp-=b.p?20:14;k.fl=.1;k.kx=b.vx*.12;k.ky=b.vy*.12;spark(b.x,b.y,8);k.dm.push({x:(R()-.5)*22,y:(R()-.5)*16,s:3+R()*4});
- if(k.hp<=0&&!k.dead){k.dead=true;k.burn=14;boom(k);if(!k.p){score+=100}else if(!tanks.some(t=>t.p&&!t.dead))endGame()}}
+function hit(k,b){sfx('hit',k.x,k.y);k.hp-=b.p?20*DF.pd:DF.dmg;k.fl=.1;k.kx=b.vx*.12;k.ky=b.vy*.12;spark(b.x,b.y,8);k.dm.push({x:(R()-.5)*22,y:(R()-.5)*16,s:3+R()*4});
+ if(k.hp<=0&&!k.dead){k.dead=true;k.burn=14;boom(k);if(!k.p){score+=Math.round(100*DF.sc)}else if(!tanks.some(t=>t.p&&!t.dead))endGame()}}
 function endGame(){setTimeout(()=>{state='over';const o=document.getElementById('ov');o.style.display='flex';document.getElementById('msg').innerHTML='戰車被打爆啦！💥<br>得分 <b>'+score+'</b>・撐到第 '+wave+' 波';document.getElementById('go').textContent='再來一次'},1500)}
 document.getElementById('go').onclick=start;
 
@@ -121,7 +124,7 @@ function update(dt){
   if(k.dead){if(k.burn>0){k.burn-=dt;if(R()<.5)smoke(k.x+(R()-.5)*16,k.y,true,true);if(R()<.35)fire(k.x+(R()-.5)*16,k.y-4)}else if(R()<.04)smoke(k.x,k.y,true,false);continue}
   if(r<.66&&R()<.07)smoke(k.x+(R()-.5)*14,k.y-6,false,false);
   if(r<.33){if(R()<.35)smoke(k.x+(R()-.5)*14,k.y-6,true,true);if(R()<.18)fire(k.x+(R()-.5)*12,k.y-6);if(R()<.12)spark(k.x+(R()-.5)*20,k.y,2)}
-  let sp=(k.p?200:100)*(.45+.55*r)*(inBush(k)?.65:1);
+  let sp=(k.p?200:100*DF.spd)*(.45+.55*r)*(inBush(k)?.65:1);
   if(r<.33){k.stall-=dt;if(k.stall<-1.2&&R()<.02)k.stall=.5}
   const stalled=k.stall>0;
   k.cd-=dt;
@@ -142,7 +145,7 @@ function update(dt){
     if(d>240){mvx=dx/d;mvy=dy/d}else if(d<150){mvx=-dx/d;mvy=-dy/d}else{mvx=-dy/d*k.sx;mvy=dx/d*k.sx}
     if(!stalled){k.x+=mvx*sp*dt;k.y+=mvy*sp*dt}
     k.a=turn(k.a,Math.atan2(mvy,mvx),dt*4);
-    if(k.cd<=0&&d<520){k.cd=1.5+R()*1.3;const o=k.t;k.t+=(R()-.5)*.25;shoot(k);k.t=o}
+    if(k.cd<=0&&d<520){k.cd=(1.5+R()*1.3)*DF.cd;const o=k.t;k.t+=(R()-.5)*DF.aim;shoot(k);k.t=o}
    }
   }
   pushOut(k);k.x=Math.max(24,Math.min(WW-24,k.x));k.y=Math.max(24,Math.min(WH-24,k.y));
@@ -158,7 +161,7 @@ function update(dt){
  shake*=.9;
  const bar=document.querySelector('#bar i'),pr=Math.max(0,player.hp/player.max);
  bar.style.width=pr*100+'%';bar.style.background=pr>.66?'#4cd964':pr>.33?'#ffcc00':'#ff3b30';
- document.getElementById('sc').textContent='得分 '+score;document.getElementById('wv').textContent='第 '+wave+' 波';
+ document.getElementById('sc').textContent='得分 '+score;document.getElementById('wv').textContent='第 '+wave+' 波・'+DF.n;
 }
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
 function drawTank(k){
@@ -205,6 +208,19 @@ function draw(){
 function drawMap(){const mw=120,mh=mw*WH/WW,x0=W-mw-12,y0=64,k=mw/WW;ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(x0,y0,mw,mh);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.strokeRect(x0+cx*k,y0+cy*k,W*k,H*k);for(const t of tanks){ctx.fillStyle=t.dead?'#888':t.n===2?'#ff7ad9':t.p?'#4aa8ff':'#ff5a3c';ctx.beginPath();ctx.arc(x0+t.x*k,y0+t.y*k,t.p?3:2.2,0,TAU);ctx.fill()}}
 function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(state!=='menu'&&state!=='guest'){update(dt)}if(state!=='guest'){engine();draw();drawMap();if(p2&&++fc%2===0)drawGuest()}requestAnimationFrame(loop)}
 tanks=[];bullets=[];parts=[];genMap();player=mk(WW/2,WH/2,205,100,true);score=0;wave=0;
+/* ===== 難度 ===== */
+const LV=[
+ {n:'新手',d:'超輕鬆：敵人很脆、很少、幾乎打不中你，你的砲彈更痛',hp:.4,dmg:5,cd:2.4,spd:.6,cnt:.4,aim:1.2,heal:70,sc:.3,bs:.6,pd:1.5},
+ {n:'簡單',d:'敵人較弱、較少、打得慢也不準，每波回血多',hp:.6,dmg:8,cd:1.7,spd:.75,cnt:.6,aim:.8,heal:45,sc:.5,bs:.75,pd:1.25},
+ {n:'普通',d:'標準難度',hp:1,dmg:14,cd:1,spd:1,cnt:1,aim:.25,heal:30,sc:1,bs:1,pd:1},
+ {n:'困難',d:'敵人更硬、更準、更多，回血變少',hp:1.4,dmg:18,cd:.75,spd:1.15,cnt:1.3,aim:.12,heal:20,sc:1.5,bs:1.1,pd:1},
+ {n:'地獄',d:'敵人超硬又快又準，一發傷害很痛，幾乎沒回血',hp:1.8,dmg:22,cd:.55,spd:1.3,cnt:1.6,aim:.05,heal:10,sc:2,bs:1.25,pd:1}];
+let DF=LV[1];
+try{const i=+localStorage.tankLv2;if(i>=0&&i<LV.length)DF=LV[i]}catch(_){}
+document.getElementById('lv').innerHTML=LV.map((l,i)=>"<button data-l='"+i+"'>"+l.n+"</button>").join('');
+function lvUI(){document.querySelectorAll('#lv button').forEach(b=>b.classList.toggle('sel',LV[+b.dataset.l]===DF));document.getElementById('lvd').textContent=DF.d}
+document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{DF=LV[+b.dataset.l];try{localStorage.tankLv2=b.dataset.l}catch(_){}lvUI();b.blur()});
+lvUI();
 /* ===== 音效：全部用 WebAudio 即時合成，不需任何音檔 ===== */
 let ac=null,outG=null,NB=null,mute=false,eng=null;
 function AC(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();outG=ac.createGain();outG.gain.value=.6;outG.connect(ac.destination);NB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(_){ac=null}}if(ac&&ac.state==='suspended')ac.resume();return ac}
