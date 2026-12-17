@@ -77,7 +77,7 @@ fb.addEventListener('pointerup',()=>firing=false);fb.addEventListener('pointerca
 addEventListener('touchstart',()=>{touch=true;mouseOn=false;document.body.classList.add('touch')},{passive:true});
 
 let tanks,bullets,parts,player,score,wave,state='menu',shake=0,nextWave=0,last=0;
-const WW=4000,WH=2800;let cx=0,cy=0,obs=[],p2=null,cv2=null,ctx2=null,cam=null,ri={x:0,y:0,f:false},fc=0;
+const WW=4000,WH=2800;let cx=0,cy=0,obs=[],p2=null,cv2=null,ctx2=null,cam=null,ri={x:0,y:0,f:false},fc=0,vw=800,vh=450;
 function genMap(){obs=[];const ok=(x,y,r)=>Math.hypot(x-WW/2,y-WH/2)>r+260;
  for(let i=0;i<36;i++){const x=100+R()*(WW-200),y=100+R()*(WH-200),r=22+R()*22;if(ok(x,y,r))obs.push({t:'r',x,y,r})}
  for(let i=0;i<60;i++){const x=R()*WW,y=R()*WH,r=45+R()*45;if(ok(x,y,r))obs.push({t:'b',x,y,r})}
@@ -246,8 +246,9 @@ const mtb=document.getElementById('mt');mtb.onclick=()=>{mute=!mute;mtb.textCont
 document.querySelectorAll('#lk,#mt').forEach(b=>{b.addEventListener('click',()=>b.blur());b.addEventListener('keydown',e=>{if(e.key===' ')e.preventDefault()})});
 /* ===== 雙人連線：WebRTC 點對點，貼碼配對；主機畫 P2 視角串流給朋友，朋友回傳操作 ===== */
 function near(k){let b=null,bd=1e9;for(const t of tanks)if(t.p&&!t.dead){const d=Math.hypot(t.x-k.x,t.y-k.y);if(d<bd){bd=d;b=t}}return b}
-function hudG(){const r=Math.max(0,p2.hp/p2.max);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(12,12,150,16);ctx.fillStyle=r>.66?'#4cd964':r>.33?'#ffcc00':'#ff3b30';ctx.fillRect(14,14,146*r,12);ctx.font='700 15px sans-serif';ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#2b2b3a';ctx.fillStyle='#fff';const tx=(s,x,y)=>{ctx.strokeText(s,x,y);ctx.fillText(s,x,y)};tx('得分 '+score+'　第 '+wave+' 波',12,48);ctx.textAlign='center';if(state==='menu')tx('等主機開始遊戲…',400,225);else if(state==='over')tx('遊戲結束',400,225);else if(p2.dead)tx('戰車被打爆了，下一波復活…',400,225);ctx.textAlign='left'}
-function drawGuest(){if(!ctx2||!p2)return;const s=[ctx,W,H,cx,cy];ctx=ctx2;W=800;H=450;cam=p2;try{draw();drawMap();hudG()}finally{[ctx,W,H,cx,cy]=s;cam=null}}
+function hudG(){const r=Math.max(0,p2.hp/p2.max);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(12,12,150,16);ctx.fillStyle=r>.66?'#4cd964':r>.33?'#ffcc00':'#ff3b30';ctx.fillRect(14,14,146*r,12);ctx.font='700 15px sans-serif';ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle='#2b2b3a';ctx.fillStyle='#fff';const tx=(s,x,y)=>{ctx.strokeText(s,x,y);ctx.fillText(s,x,y)};tx('得分 '+score+'　第 '+wave+' 波',12,48);ctx.textAlign='center';if(state==='menu')tx('等主機開始遊戲…',vw/2,vh/2);else if(state==='over')tx('遊戲結束',vw/2,vh/2);else if(p2.dead)tx('戰車被打爆了，下一波復活…',vw/2,vh/2);ctx.textAlign='left'}
+function setView(w,h){if(!(w>100&&h>100))return;const a=Math.max(.4,Math.min(2.6,w/h));vh=Math.round(Math.sqrt(4e5/a)/2)*2;vw=Math.round(vh*a/2)*2;if(cv2){cv2.width=vw;cv2.height=vh}}
+function drawGuest(){if(!ctx2||!p2)return;const s=[ctx,W,H,cx,cy];ctx=ctx2;W=vw;H=vh;cam=p2;try{draw();drawMap();hudG()}finally{[ctx,W,H,cx,cy]=s;cam=null}}
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
 const b64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const ub64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
@@ -272,12 +273,14 @@ function watch(p){p.onconnectionstatechange=()=>{if(p.connectionState==='failed'
 $q('#lkGen').onclick=async()=>{reset();say('產生中…');try{cv2=document.createElement('canvas');cv2.width=800;cv2.height=450;cv2.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(cv2);ctx2=cv2.getContext('2d');ctx2.fillStyle='#7cc576';ctx2.fillRect(0,0,800,450);pc=new RTCPeerConnection(ICE);dc=pc.createDataChannel('p');const ms=cv2.captureStream(30);pc.addTransceiver(ms.getVideoTracks()[0],{direction:'sendonly',streams:[ms]});hostDC(dc);watch(pc);await pc.setLocalDescription(await pc.createOffer());await gather(pc);$q('#lkO').value=await enc(pc.localDescription.toJSON());say('邀請碼已產生，複製傳給朋友')}catch(e){say('失敗：'+e.message,1)}};
 $q('#lkGo').onclick=async()=>{if(!pc)return say('請先產生邀請碼',1);try{await pc.setRemoteDescription(await dec($q('#lkA').value));say('連線中…')}catch(e){say('回覆碼無效',1)}};
 function hostDC(d){d.onopen=()=>{if(p2)return;p2=mk(WW/2+60,WH/2,320,100,true);p2.n=2;tanks.push(p2);lkb.textContent='P2 ✓';say('✓ 已連線！朋友是 P2（粉紅色戰車）');setTimeout(()=>pan.classList.remove('on'),900)};
- d.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.t==='i'){ri.x=Math.max(-1,Math.min(1,+m.x||0));ri.y=Math.max(-1,Math.min(1,+m.y||0));ri.f=!!m.f}}catch(_){}};
+ d.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.t==='i'){ri.x=Math.max(-1,Math.min(1,+m.x||0));ri.y=Math.max(-1,Math.min(1,+m.y||0));ri.f=!!m.f}else if(m.t==='v'){setView(+m.w,+m.h)}}catch(_){}};
  d.onclose=()=>{if(d!==dc)return;dropP2();say('P2 已離線',1)}}
 /* P2 手機／電腦 */
 $q('#lkMk').onclick=async()=>{reset();say('產生中…');try{const off=await dec($q('#lkI').value);pc=new RTCPeerConnection(ICE);watch(pc);pc.ontrack=e=>{gv.srcObject=e.streams[0]||new MediaStream([e.track]);gv.play().catch(()=>{})};pc.ondatachannel=e=>{dc=e.channel;guestDC(dc)};await pc.setRemoteDescription(off);await pc.setLocalDescription(await pc.createAnswer());await gather(pc);$q('#lkR').value=await enc(pc.localDescription.toJSON());say('回覆碼已產生：複製後傳回給主機，等主機按連線')}catch(e){say('邀請碼無效或失敗：'+e.message,1)}};
+function sendView(){try{dc&&dc.readyState==='open'&&dc.send(JSON.stringify({t:'v',w:innerWidth,h:innerHeight}))}catch(_){}}
+addEventListener('resize',()=>{if(state==='guest')sendView()});
 function sendIn(){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(touch){x=joy.x;y=joy.y}try{dc&&dc.readyState==='open'&&dc.send(JSON.stringify({t:'i',x:+x.toFixed(2),y:+y.toFixed(2),f:firing}))}catch(_){}}
-function guestDC(d){d.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.t==='s')play(m.n,m.v)}catch(_){}};d.onopen=()=>{state='guest';mouseOn=false;if('ontouchstart' in window){touch=true;document.body.classList.add('touch')}gv.style.display='block';$q('#hud').style.display='none';$q('#ov').style.display='none';lkb.style.display='none';pan.classList.remove('on');clearInterval(ctimer);ctimer=setInterval(sendIn,33)};
+function guestDC(d){d.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.t==='s')play(m.n,m.v)}catch(_){}};d.onopen=()=>{state='guest';mouseOn=false;if('ontouchstart' in window){touch=true;document.body.classList.add('touch')}gv.style.display='block';$q('#hud').style.display='none';$q('#ov').style.display='none';lkb.style.display='none';pan.classList.remove('on');clearInterval(ctimer);ctimer=setInterval(sendIn,33);sendView()};
  d.onclose=()=>{if(d!==dc)return;leaveG();pan.classList.add('on');say('主機已離線',1)}}
 /* ===== 房號配對：Worker 只負責轉交邀請碼／回覆碼，遊戲資料仍走點對點 ===== */
 const WK='https://odd-hill-2201.forces289.workers.dev/'; /* 改成你自己的 Worker 網址（結尾要有 /） */
